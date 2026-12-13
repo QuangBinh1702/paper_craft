@@ -1,0 +1,34 @@
+# ---- Bí mật: chứa API key thật, KHÔNG BAO GIỜ commit ----
+data/settings.json
+.env
+.env.*
+.claude/settings.local.json
+
+# ---- Dữ liệu người dùng / file sinh ra khi chạy (~1.3 GB) ----
+data/projects/
+data/voice_previews/
+data/voices.json
+data/_director/
+data/_pytest/
+
+# ---- Môi trường Python ----
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# ---- Mã bên thứ ba: là repo git riêng, cai-dat.bat tự clone/copy lại ----
+/vendor/
+.claude/skills/papercraft/
+
+# ---- Media sinh ra (phòng khi lọt ra ngoài data/) ----
+*.mp4
+*.wav
+*.log
+
+# ---- Hệ điều hành / editor ----
+Thumbs.db
+desktop.ini
+.DS_Store
+.vscode/
+.idea/
