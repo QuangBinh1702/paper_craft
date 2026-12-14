@@ -100,7 +100,7 @@ TONES = {
     "phieuluu": ("Phiêu lưu", "phiêu lưu, hồi hộp; mỗi cảnh một hiểm nguy lớn hơn, nhân vật phải trả giá để đi tiếp"),
     "kienthuc": ("Kiến thức", "giải thích một kiến thức thú vị qua hành trình của một nhân vật tò mò; chính xác, dễ hiểu, không khô khan"),
 }
-WORDS_PER_SEC = 3.9   # VieNeu's reading pace for Vietnamese with a breath between sentences, measured on this machine
+WORDS_PER_SEC = 4.5   # VieNeu's reading pace for Vietnamese with a breath between sentences, measured on three finished films (4.47-4.57)
 MAX_SCENES = 30
 
 FOLK = ["Sự tích cây khế", "Thỏ và rùa", "Cáo mượn oai hùm", "Ếch ngồi đáy giếng", "Sự tích trầu cau", "Quạ và cáo",
@@ -179,6 +179,20 @@ HOOK_RULES = """Câu mở phim (ba giây đầu quyết định người xem có
 - Mỗi câu 6-14 từ, mở ra một câu hỏi mà CHƯA trả lời, có một chi tiết cụ thể (một vật, một cái tên, một con số viết bằng chữ)
   thay cho tính từ chung chung. Không chào hỏi, không "hôm nay", không "các bạn", không tự giải thích bằng "bởi vì".
 - Chọn câu mạnh nhất, ghi vị trí của nó (0-4) vào "hook_pick", và lời kể cảnh 1 phải BẮT ĐẦU bằng đúng nguyên văn câu đó."""
+
+CINEMA_RULES = """Ngôn ngữ điện ảnh (viết vào "visual" và "motion" như một đạo diễn hình ảnh):
+- Mỗi cảnh ghi rõ CỠ CẢNH (toàn cảnh thiết lập, toàn, trung, cận trung, cận, đặc tả), GÓC MÁY (cao nhìn xuống, ngang tầm mắt nhân vật, thấp nhìn lên)
+  và MỘT chuyển động máy có lý do (đẩy vào khi nhân vật nhận ra điều gì, kéo ra khi cô đơn hoặc kết, chạy song song khi lên đường,
+  hạ cần cẩu khi mở phim, nâng cần cẩu khi khép phim, đi vòng khi nhân vật quyết định).
+- Cỡ cảnh tiến dần từ xa vào gần; dành cảnh CẬN đầu tiên cho bước ngoặt cảm xúc (khoảng 60-75% thời lượng), sau đó lùi ra toàn một lần
+  cho thấy thế giới đã đổi khác. Hai cảnh liền nhau về cùng nhân vật phải khác cỡ cảnh hoặc khác hướng máy rõ ràng.
+- Ít nhất hai cảnh ngang tầm mắt hoặc góc thấp (để người xem đứng cùng nhân vật, hoặc thấy nó mạnh mẽ), còn lại là góc cao kiểu sa bàn.
+- Ánh sáng có nguồn thật trong thế giới (cửa sổ, đèn đường, đèn lồng, trăng, đèn pha) và đổi theo câu chuyện: ấm đối lập lạnh,
+  tương phản mạnh ở lúc tối tăm nhất, một ngọn đèn bật sáng ở bước ngoặt. Ban đêm trăng chiếu từ phía sau thành viền sáng;
+  mưa chỉ hiện rõ khi có đèn ở phía sau.
+- Có tiền cảnh, trung cảnh, hậu cảnh; khung trong khung (cửa sổ, ô cửa) khi hợp. Mỗi hồi một tông màu chủ đạo, giữ lại một màu
+  (thường là màu của "nhà" hoặc của vật quan trọng) cho tới đúng lúc của nó.
+- Hình ảnh mở phim và hình ảnh khép phim là một cặp: cùng nơi hoặc cùng bố cục, nhưng câu chuyện đã đổi nó."""
 
 GREETING = ("xin chào", "chào các bạn", "chào mừng", "hôm nay", "các bạn", "video này", "trong video", "đăng ký kênh")
 VAGUE = ("tuyệt vời", "kinh ngạc", "khó tin", "không thể tin", "cực kỳ", "vô cùng", "siêu ", "đỉnh cao", "hay nhất", "gây sốc",
@@ -371,6 +385,7 @@ Quy tắc:
 - {n} cảnh (có thể lệch 1). Tổng lời kể khoảng {words} từ tiếng Việt, tức mỗi cảnh khoảng {per} từ ({max(1, round(per / 11))}-{max(2, round(per / 8))} câu);
   cảnh cao trào có thể dài hơn, cảnh chuyển có thể ngắn hơn.
 {HOOK_RULES}
+{CINEMA_RULES}
 - Cảnh cuối là cái kết thật sự: lời kể nói rõ kết cục (nhân vật đã đạt được hay đánh đổi điều gì), dài ít nhất bằng một cảnh trung bình,
   và nhắc lại câu hoặc hình ảnh mở đầu với nghĩa mới. Câu cuối cùng ngắn, tự nó đủ nghĩa, không phải câu đố và không đòi người xem
   nhớ một chi tiết nhỏ mới hiểu. "visual" của cảnh cuối tả một hình ảnh khép lại: các nhân vật chính ở cùng nhau, to và rõ giữa khung,
@@ -511,8 +526,17 @@ the calls yourself and note them in your final report.
 
 ## The skill
 Read `{skill}/SKILL.md` first and follow it. This is the "Film, trailer, Reel or any video" build path on the 3D
-template: also read `references/motion.md` section 11 (film wiring), `references/formats.md`, and the minimum reading
-list for a 3D scene. Read other references only when a question comes up.
+template: also read `references/motion.md` section 11 (film wiring), `references/cinematography.md` (how a director
+shoots each shot), `references/formats.md`, and the minimum reading list for a 3D scene. Read other references only
+when a question comes up.
+
+## Plan it like a film first: `SHOTS.md`
+Before any shot is built, write `SHOTS.md` in this folder with `cinematography.md` section 1: one block for EVERY shot
+of the film (size, angle and camera height, the move and its motivation, lens and focus, composition, the key light
+and what motivates it, key:fill ratio, rim, practicals, rain and haze, colour, how it cuts in and out), then the colour
+and light script per act. Check it with section 10 of that file, then build to it. The script's SEE and MOVES are the
+story; `SHOTS.md` is how you film it, and you may improve on the script's camera notes when the plan reads better.
+Keep `SHOTS.md` true to the film: when a shot changes, change its block.
 
 ## The project folder (your working directory)
 - `index.html`, `harness.js`, `lib/`, `three/`: the fixed harness and kit. Do NOT edit them.
@@ -537,6 +561,11 @@ Characters (the same paper model in every shot, built once as a reusable functio
   `H.setCameraController`, cuts exactly at the shot boundaries above, `checkContinuity` with those `cuts`.
 - Only the first shot rises from the flat page; later shots open already risen and alive. One committed camera move
   per shot. Several things move in every frame (the characters' action for that shot, plus the world's own life).
+- Shoot it like a film (`cinematography.md`): shot sizes step in and the first close-up comes at the turn; at least
+  two eye-level or low shots, each with the top of the frame closed by flats, eaves or a canopy; every light has a
+  source in the world, the key:fill ratio and the saturation follow the story; at night the moon is a rim from behind,
+  rain is lit from behind, wet ground is printed streaks of the lamp colours; foreground, subject and background in
+  every shot, the subject the brightest and sharpest spot, its eyes with a catchlight; the first and last pictures rhyme.
 - The story must read without the narration: each shot shows its beat through what the characters DO and how the
   light and weather change. A character's feeling shows in its pose and face (swap a face card, tilt, shrink, hop).
 - Draw NO text, letters or numbers anywhere. In this {W}x{H} frame keep the main subject clear of the bottom 24 %
@@ -553,6 +582,7 @@ Characters (the same paper model in every shot, built once as a reusable functio
   Then LOOK at each PNG in `frames/` with the Read tool. capture.py exits non-zero on a page error: fix it first.
   The start and end stills are where a blocked lens, a hidden face or a weak closing picture shows up.
 - Also save the poster: `{cap} poster:time={(timing[0]['from'] + timing[0]['to']) / 2 + 0.6:.2f} --size {W}x{H}`
+- Hold each still against its `SHOTS.md` block: is it the size, angle, light and composition you planned?
 - Fix the three worst problems you see, capture again, and stop after at most two review rounds. A finished, working
   film that reads clearly matters more than the last 10 % of polish: get to the first full frame quickly.
 
@@ -568,7 +598,7 @@ def pass_prompt(p, timing, ids, k, n):
     cuts = ", ".join(f"{t['id']} {t['from']:.2f}-{t['to']:.2f}s" for t in timing if t["id"] in ids)
     last = k == n
     return f"""Pass {k} of {n}. Build shots {ids[0]}..{ids[-1]} into the same `scene.js` now ({cuts}; cut times unchanged).
-Their SEE / MOVES / NARRATION are in BRIEF.md. Reuse the world and the character functions; add what these shots need
+Their SEE / MOVES / NARRATION are in BRIEF.md; film them as their blocks in `SHOTS.md` say. Reuse the world and the character functions; add what these shots need
 (new corners of the world, props, light and weather changes) without changing how the earlier shots look.
 {('After the last shot the film ends: no wide hold is needed any more. ' + _ending(timing).lstrip('- ').strip()) if last else 'Keep holding a calm wide view from the end of ' + ids[-1] + ' to the end of the timeline; the next pass fills it.'}
 Check: `python "{skill}/scripts/capture.py" . {_stills(timing, set(ids))} --size {W}x{H}`, LOOK at each new PNG, fix the worst
@@ -585,7 +615,7 @@ def revision_prompt(note, timing, p):
 
 Hãy sửa `scene.js` theo yêu cầu (giữ nguyên các mốc cắt cảnh: {', '.join(f"{t['id']} {t['from']:.2f}-{t['to']:.2f}s" for t in timing)}),
 chụp lại các khung liên quan bằng `python "{skill}/scripts/capture.py" . <id>:time=<giây> --size {W}x{H}` (với mỗi cảnh đã sửa:
-một ảnh ngay sau đầu cảnh, một ảnh giữa cảnh, một ảnh sát cuối cảnh), tự xem lại ảnh và đối chiếu từng cảnh đã sửa với danh sách dưới đây,
+một ảnh ngay sau đầu cảnh, một ảnh giữa cảnh, một ảnh sát cuối cảnh), tự xem lại ảnh và đối chiếu từng cảnh đã sửa với danh sách dưới đây và với khối của cảnh đó trong `SHOTS.md` (nếu có; sửa khối đó cho khớp),
 rồi trả lời bằng tiếng Việt 3-5 dòng: đã đổi gì và còn gì chưa kiểm tra được.
 
 Lessons from earlier films (do not reintroduce any of these):

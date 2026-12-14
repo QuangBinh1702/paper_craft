@@ -32,3 +32,6 @@ desktop.ini
 .DS_Store
 .vscode/
 .idea/
+
+# ---- Ảnh nháp khi dựng ảnh kênh (ảnh cuối nằm ở branding/out) ----
+branding/

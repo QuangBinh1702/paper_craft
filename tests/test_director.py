@@ -162,6 +162,9 @@ def test_brief_and_pass_prompts_carry_the_cut_times(make_project):
     assert "s01a:time=" in brief and "s04z:time=" in brief, "every shot is looked at near its start and its end, not only mid-shot"
     assert f"s10z:time={tm[-1]['to'] - 0.1:.2f}" in last, "the very last frame of the film is checked"
     assert "Lessons from earlier films" in brief and "closing picture" in brief and "front of the lens" in brief
+    assert "references/cinematography.md" in brief and "SHOTS.md" in brief and "key:fill" in brief, "every film is planned shot by shot like a film"
+    assert "SHOTS.md" in mid and "SHOTS.md" in director.revision_prompt("x", tm, p)
+    assert (director.SKILL / "references" / "cinematography.md").exists(), "the reference the brief points at is in the skill"
     assert all(x.startswith("- ") for x in director.lessons().splitlines()) and len(director.lessons().splitlines()) >= 8
     rev = director.revision_prompt("cho thỏ to hơn", tm, p)
     assert "cho thỏ to hơn" in rev and "s10" in rev and "front of the lens" in rev, "a revision is held to the same lessons"
@@ -258,6 +261,7 @@ def test_script_asks_for_five_opening_lines_and_keeps_them(make_project, monkeyp
     monkeypatch.setattr(director, "ask", fake)
     script, scenes = director.write_script(dict(make_project(style="papercraft"), duration=30))
     assert "NĂM câu mở" in seen[0] and '"hooks"' in seen[0] and "hook_pick" in seen[0]
+    assert "CỠ CẢNH" in seen[0] and "GÓC MÁY" in seen[0] and "bước ngoặt" in seen[0], "the script is written with a director's eye for shots and light"
     assert script["hooks"] == [hooks[0], hooks[1], "Bàn tay ấy trơn như mặt kính.", hooks[3], hooks[4]], "five, tidied, no repeats"
     assert scenes[0]["narration"].startswith(script["hooks"][0])
     assert director.normalise_script(dict(scenes=[dict(narration="a")]))[0]["hooks"] == [], "an old or hand-written script simply has none"
